@@ -1,0 +1,17 @@
+{{- if .Values.serviceMonitor.enabled }}
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: finflow-backend-monitor
+  namespace: {{ .Release.Namespace }}
+  labels:
+    release: monitoring-stack
+spec:
+  selector:
+    matchLabels:
+      app: finflow-backend
+  endpoints:
+    - port: http
+      path: {{ .Values.serviceMonitor.path }}
+      interval: {{ .Values.serviceMonitor.interval }}
+{{- end }}

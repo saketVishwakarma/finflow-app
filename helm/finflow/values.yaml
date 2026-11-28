@@ -1,0 +1,56 @@
+global:
+  environment: production
+
+imagePullSecrets:
+  - name: dockerhub-secret
+
+backend:
+  replicaCount: 2
+  image:
+    repository: your-dockerhub-username/finflow-backend
+    tag: latest
+    pullPolicy: Always
+  service:
+    type: ClusterIP
+    port: 5000
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 100m
+      memory: 256Mi
+  env:
+    PORT: "5000"
+    NODE_ENV: "production"
+    CLIENT_URL: "http://localhost"
+  secrets:
+    mongoUri: "mongodb+srv://<user>:<password>@cluster0.mongodb.net/finflow_db?retryWrites=true&w=majority"
+    jwtSecret: "finflow_super_secret_jwt_key_2026"
+    externalSyncApiKey: "finflow_sync_token_secret"
+
+frontend:
+  replicaCount: 2
+  image:
+    repository: your-dockerhub-username/finflow-frontend
+    tag: latest
+    pullPolicy: Always
+  service:
+    type: LoadBalancer
+    port: 80
+    targetPort: 80
+  resources:
+    limits:
+      cpu: 250m
+      memory: 256Mi
+    requests:
+      cpu: 50m
+      memory: 128Mi
+
+mongodb:
+  enabled: false # External Cloud MongoDB Atlas used
+
+serviceMonitor:
+  enabled: true
+  interval: 15s
+  path: /metrics

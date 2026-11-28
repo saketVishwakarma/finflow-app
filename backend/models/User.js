@@ -4,13 +4,13 @@ const bcrypt = require('bcryptjs');
 const userSchema = new mongoose.Schema({
   name: { type: String, required: true },
   email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+  phone: { type: String, default: '' },
   password: { type: String, required: true },
   salary: { type: Number, default: 120000 },
   currency: { type: String, default: 'INR' },
   twoFactorEnabled: { type: Boolean, default: false },
 }, { timestamps: true });
 
-// Pre-save hook: Note async without next() to avoid Mongoose v7/v8 collisions
 userSchema.pre('save', async function () {
   if (!this.isModified('password')) return;
   const salt = await bcrypt.genSalt(10);

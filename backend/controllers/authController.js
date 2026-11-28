@@ -9,13 +9,12 @@ const generateToken = (id) => {
 exports.registerUser = async (req, res) => {
   try {
     if (!req.body || Object.keys(req.body).length === 0) {
-      return res.status(400).json({ message: 'Request body is empty. Ensure Content-Type is application/json.' });
+      return res.status(400).json({ message: 'Request body is empty' });
     }
 
-    const { name, email, password } = req.body;
-
+    const { name, email, password, phone } = req.body;
     if (!name || !email || !password) {
-      return res.status(400).json({ message: 'Name, email, and password are all required' });
+      return res.status(400).json({ message: 'Name, email, and password are required' });
     }
 
     const cleanEmail = email.toLowerCase().trim();
@@ -24,11 +23,12 @@ exports.registerUser = async (req, res) => {
       return res.status(400).json({ message: 'User already exists with this email address' });
     }
 
-    const user = await User.create({ name, email: cleanEmail, password });
+    const user = await User.create({ name, email: cleanEmail, password, phone: phone || '' });
     res.status(201).json({
       _id: user._id,
       name: user.name,
       email: user.email,
+      phone: user.phone,
       salary: user.salary,
       token: generateToken(user._id)
     });
@@ -56,6 +56,7 @@ exports.loginUser = async (req, res) => {
         _id: user._id,
         name: user.name,
         email: user.email,
+        phone: user.phone,
         salary: user.salary,
         token: generateToken(user._id)
       });
@@ -73,6 +74,7 @@ exports.updateProfile = async (req, res) => {
     if (!user) return res.status(404).json({ message: 'User not found' });
 
     user.name = req.body.name || user.name;
+    user.phone = req.body.phone !== undefined ? req.body.phone : user.phone;
     if (req.body.salary !== undefined) {
       user.salary = Number(req.body.salary);
     }
@@ -84,6 +86,7 @@ exports.updateProfile = async (req, res) => {
       _id: updatedUser._id,
       name: updatedUser.name,
       email: updatedUser.email,
+      phone: updatedUser.phone,
       salary: updatedUser.salary,
       token: generateToken(updatedUser._id)
     });

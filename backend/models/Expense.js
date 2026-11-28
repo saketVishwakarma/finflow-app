@@ -10,8 +10,8 @@ const expenseSchema = new mongoose.Schema({
     required: true 
   },
   type: { type: String, enum: ['expense', 'income'], default: 'expense' },
-  month: { type: String, required: true, index: true }, // Format: YYYY-MM
-  date: { type: String, required: true },               // Format: YYYY-MM-DD
+  month: { type: String, required: true, index: true }, // YYYY-MM
+  date: { type: String, required: true },               // YYYY-MM-DD
   status: { type: String, enum: ['paid', 'upcoming'], default: 'paid' },
   isRecurring: { type: Boolean, default: false },
   recurringRuleId: { type: mongoose.Schema.Types.ObjectId, ref: 'RecurringRule', default: null }

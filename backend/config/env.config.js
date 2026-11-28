@@ -5,7 +5,7 @@ const config = {
   port: parseInt(process.env.PORT, 10) || 5000,
   
   db: {
-    uri: process.env.MONGO_URI || 'mongodb+srv://svsaket123_db_user:UpZVFiZxkU9LzHoS@cluster0.swx7gvc.mongodb.net/',
+    uri: process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/finflow_db',
   },
 
   security: {

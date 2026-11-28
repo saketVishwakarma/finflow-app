@@ -1,54 +1,41 @@
 global:
   environment: production
 
+# Injected dynamically from GitHub Secrets / CI
 imagePullSecrets:
   - name: dockerhub-secret
 
 backend:
   replicaCount: 2
   image:
-    repository: your-dockerhub-username/finflow-backend
+    repository: svsaket123/finflow-backend
     tag: latest
     pullPolicy: Always
   service:
     type: ClusterIP
     port: 5000
-  resources:
-    limits:
-      cpu: 500m
-      memory: 512Mi
-    requests:
-      cpu: 100m
-      memory: 256Mi
   env:
     PORT: "5000"
     NODE_ENV: "production"
-    CLIENT_URL: "http://localhost"
+    CLIENT_URL: "https://finflow.azurewebsites.net" # or your local URL
   secrets:
-    mongoUri: "mongodb+srv://<user>:<password>@cluster0.mongodb.net/finflow_db?retryWrites=true&w=majority"
-    jwtSecret: "finflow_super_secret_jwt_key_2026"
-    externalSyncApiKey: "finflow_sync_token_secret"
+    mongoUri: "" # Injected during helm install via: --set backend.secrets.mongoUri=$MONGO_URI
+    jwtSecret: "" # Injected during helm install via: --set backend.secrets.jwtSecret=$JWT_SECRET
+    externalSyncApiKey: ""
 
 frontend:
   replicaCount: 2
   image:
-    repository: your-dockerhub-username/finflow-frontend
+    repository: svsaket123/finflow-frontend
     tag: latest
     pullPolicy: Always
   service:
     type: LoadBalancer
     port: 80
     targetPort: 80
-  resources:
-    limits:
-      cpu: 250m
-      memory: 256Mi
-    requests:
-      cpu: 50m
-      memory: 128Mi
 
 mongodb:
-  enabled: false # External Cloud MongoDB Atlas used
+  enabled: false # Set to false since you use external MongoDB Atlas
 
 serviceMonitor:
   enabled: true

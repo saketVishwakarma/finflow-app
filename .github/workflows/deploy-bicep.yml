@@ -1,0 +1,40 @@
+name: Deploy Infrastructure via Bicep
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - 'infra/bicep/**'
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy-bicep:
+    name: Bicep Deployment
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Log in to Azure using OIDC
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Deploy Bicep Template
+        uses: azure/arm-deploy@v2
+        with:
+          subscriptionId: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          resourceGroupName: finflow-rg
+          template: infra/bicep/main.bicep
+          parameters: >
+            dockerHubUsername=${{ secrets.DOCKER HUB_USERNAME }}
+            mongoUri=${{ secrets.MONGO_URI }}
+            jwtSecret=${{ secrets.JWT_SECRET }}
+          failOnStdErr: false

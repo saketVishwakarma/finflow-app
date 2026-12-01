@@ -9,7 +9,10 @@ on:
       - 'frontend/**'
       - '.github/workflows/docker-publish.yml'
   workflow_dispatch:
-
+permissions:
+  contents: read      # Required to checkout the repository code
+  packages: write     # Only required if pushing to GitHub Container Registry (ghcr.io)
+  id-token: write
 jobs:
   build-and-push:
     runs-on: ubuntu-latest
